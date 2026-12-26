@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Xirurgiya Amaliy Mashg'ulot — 800 Test</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1c2430;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2481cc;
+      --primary-hover: #1c6cad;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --correct-text: #14532d;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --wrong-text: #7f1d1d;
+    }
+    body.dark {
+      --bg: #17212b;
+      --card: #232e3c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b93dc;
+      --primary-hover: #2d7ec2;
+      --correct-bg: rgba(22, 163, 74, 0.22);
+      --correct-border: #22c55e;
+      --correct-text: #bbf7d0;
+      --wrong-bg: rgba(220, 38, 38, 0.22);
+      --wrong-border: #ef4444;
+      --wrong-text: #fecaca;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 680px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 1.15rem; font-weight: 700; }
+    .badge {
+      font-size: 0.78rem;
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+      margin-bottom: 14px;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      text-align: center;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 8px 12px; font-size: 0.85rem; }
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .option:disabled { cursor: default; }
+    .option.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+    }
+    .option.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+    .opt-letter {
+      font-weight: 700;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+    .option.correct .opt-letter { background: var(--correct-border); color: #fff; }
+    .option.wrong .opt-letter { background: var(--wrong-border); color: #fff; }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback.correct {
+      display: block;
+      background: var(--correct-bg);
+      color: var(--correct-text);
+      border: 1px solid var(--correct-border);
+    }
+    .feedback.wrong {
+      display: block;
+      background: var(--wrong-bg);
+      color: var(--wrong-text);
+      border: 1px solid var(--wrong-border);
+    }
+    .nav-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .nav-row .btn { flex: 1; }
+    .jump-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .jump-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .hidden { display: none !important; }
+    .blocks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .result-score {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-align: center;
+      margin: 10px 0;
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Xirurgiya — 800 Test</h1>
+      <span class="badge" id="headerBadge">800 ta savol</span>
+    </header>
+
+    <!-- HOME VIEW -->
+    <section id="homeView" class="card">
+      <p style="font-size:0.95rem; margin-bottom:10px;">
+        Barcha <strong>800 ta test</strong> to'liq kiritilgan. Javobni belgilaganingizda to'g'ri yoki noto'g'riligi <strong>darhol</strong> ko'rsatiladi.
+      </p>
+      <div class="stats-row" style="margin-bottom:4px;">
+        <span id="savedMistakesInfo">Xatolar bazasi: 0 ta</span>
+        <span id="savedProgressInfo">Oxirgi holat: yo'q</span>
+      </div>
+
+      <div class="menu-grid">
+        <button class="btn btn-primary" onclick="startAll()">Barchasi (1–800)</button>
+        <button class="btn" onclick="startRandom(50)">Tasodifiy 50 ta</button>
+        <button class="btn" onclick="startRandom(25)">Tasodifiy 25 ta</button>
+        <button class="btn" onclick="startRandom(100)">Tasodifiy 100 ta</button>
+        <button class="btn" onclick="startMistakes()" id="btnMistakes">Xatolar ustida (0)</button>
+        <button class="btn" onclick="toggleTheme()">🌙/☀️ Tema</button>
+      </div>
+
+      <div class="jump-row">
+        <input type="number" id="jumpInput" min="1" max="800" placeholder="Savol raqami (1-800)..." />
+        <button class="btn btn-primary btn-sm" onclick="jumpToNumber()">O'tish</button>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div class="muted" style="font-weight:600; margin-bottom:6px;">Bloklar bo'yicha ishlash (80 tadan):</div>
+        <div class="blocks-grid" id="blocksGrid"></div>
+      </div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="quizView" class="card hidden">
+      <div class="stats-row">
+        <span id="progressText">Savol 1 / 800</span>
+        <span id="scoreText">✅ 0 &nbsp; ❌ 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="muted" id="originalIdLabel" style="margin-bottom:6px; font-weight:600;">#1</div>
+      <div class="question-text" id="questionText"></div>
+
+      <div class="options" id="optionsBox"></div>
+
+      <div class="feedback" id="feedbackBox"></div>
+
+      <div class="nav-row">
+        <button class="btn" onclick="goHome()">🏠 Menyu</button>
+        <button class="btn" onclick="prevQuestion()" id="prevBtn">⬅️ Oldingi</button>
+        <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn">Keyingi ➡️</button>
+      </div>
+    </section>
+
+    <!-- RESULT VIEW -->
+    <section id="resultView" class="card hidden">
+      <h2 style="text-align:center;">Natija</h2>
+      <div class="result-score" id="resultPercent">0%</div>
+      <p style="text-align:center; margin-bottom:14px;" id="resultDetail"></p>
+      <div class="nav-row">
+        <button class="btn" onclick="goHome()">🏠 Menyu</button>
+        <button class="btn btn-primary" onclick="restartCurrent()">🔄 Qayta ishlash</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const QUESTIONS = [{"id": 1, "q": "Birlamchi tibbiy-sanitariya yordami (BTSY) tizimida xirurgik yordamning asosiy vazifasi nima?", "c": "Xirurgik kasalliklarni erta aniqlash, dastlabki yordam ko'rsatish va kerak bo'lganda ixtisoslashgan muassasaga yo'llash", "w": ["Barcha murakkab operatsiyalarni oilaviy poliklinikada bajarish", "Faqat rejali operatsiyalardan keyin bemorlarni kuzatish", "Faqat jarohatlarga tikuv qo'yish"]}, {"id": 2, "q": "Oilaviy poliklinikada xirurgik kasalliklar bilan kasallangan bemorlarni ro'yxatga olish va dispanser kuzatuvi kim tomonidan amalga oshiriladi?", "c": "Oilaviy shifokor xirurg bilan hamkorlikda", "w": ["Faqat reanimatolog", "Faqat statistika bo'limi xodimi", "Faqat hamshira o'zboshimchalik bilan"]}, {"id": 3, "q": "Poliklinika xirurgik xonasida shoshilinch holatda \"o'tkir qorin\" gumon qilingan bemorga qanday yo'l tutiladi?", "c": "Og'riq qoldiruvchi bermasdan, zudlik bilan xirurgik statsionarga yotqizish uchun yo'llanadi", "w": ["Spazmolitik berib uyiga qaytariladi", "Ambulatoriya sharoitida kuzatiladi", "Isitgich qo'yib 24 soat kuzatiladi"]}, {"id": 4, "q": "Deontologiya nimani o'rganadi?", "c": "Tibbiyot xodimining burchi va xulq-atvor me'yorlarini", "w": ["Kasalliklarning kelib chiqish sabablarini", "Dori vositalarining ta'sir mexanizmini", "Operatsiya texnikasini"]}, {"id": 5, "q": "Xirurgik etika nimani ifodalaydi?", "c": "Xirurgning bemor, hamkasblar va jamiyat bilan munosabatidagi axloqiy me'yorlarini", "w": ["Operatsiya asboblarining tasnifini", "Kasallik tarixini to'ldirish qoidalarini", "Aseptika qoidalarini"]}, {"id": 6, "q": "Tibbiy sir (shifokor siri) nimani anglatadi?", "c": "Bemorning kasalligi, tashxisi va shaxsiy hayotiga oid ma'lumotlarni oshkor qilmaslikni", "w": ["Faqat dori nomlarini yashirishni", "Faqat o'lim holatlari haqidagi ma'lumotni", "Tashxisni bemorning o'zidan yashirishni"]}, {"id": 7, "q": "Bemor operatsiyaga rozilik berishining huquqiy asosi nima?", "c": "Axborotlangan ixtiyoriy yozma rozilik", "w": ["Qarindoshning og'zaki ruxsati", "Hamshiraning tavsiyasi", "Navbatchi shifokorning buyrug'i"]}, {"id": 8, "q": "Bemor o'z ixtiyoriga ko'ra operatsiyadan voz kechganda shifokor nima qiladi?", "c": "Oqibatlarini tushuntiradi va rad etish haqidagi yozma hujjatni rasmiylashtiradi", "w": ["Bemorni majburan operatsiya qiladi", "Bemorni darhol statsionardan chiqarib yuboradi", "Tarixni yo'q qiladi"]}, {"id": 9, "q": "Xirurgik tekshiruvning to'g'ri tartibi qaysi?", "c": "So'rab-surishtirish, ko'rik, palpatsiya, perkussiya, auskultatsiya", "w": ["Avval operatsiya, so'ng so'rab-surishtirish", "Faqat laborator tahlillar", "Faqat rentgenografiya"]}, {"id": 10, "q": "Anamnesis morbi (kasallik tarixi) nimani aks ettiradi?", "c": "Kasallikning boshlanishi, rivojlanishi va o'tkazilgan davolashni", "w": ["Bemorning irsiy moyilligini", "Bemorning hayot sharoitini", "Faqat allergik anamnezni"]}, {"id": 11, "q": "Anamnesis vitae nimani o'z ichiga oladi?", "c": "Bemorning hayoti, o'tkazgan kasalliklari, allergiyasi, zararli odatlari va irsiyatini", "w": ["Faqat joriy shikoyatlarni", "Faqat operatsiya rejasini", "Faqat laborator natijalarni"]}, {"id": 12, "q": "Xirurgik bemorni ko'rikdan o'tkazishda \"status localis\" nima?", "c": "Patologik o'choqning mahalliy belgilarini tavsiflash", "w": ["Bemorning umumiy ahvoli bahosi", "Qon bosimi o'lchovi", "Nafas chastotasi hisobi"]}, {"id": 13, "q": "Palpatsiya orqali aniqlanadigan belgi qaysi?", "c": "To'qima harorati, og'riq, flyuktuatsiya, zichlik", "w": ["Yurak shovqinlari", "Hid sezgisi", "Rentgenologik soya"]}, {"id": 14, "q": "Flyuktuatsiya simptomi nimani ko'rsatadi?", "c": "To'qima ichida suyuqlik (yiring, qon) borligini", "w": ["Suyakning singanini", "Havo borligini", "Qattiq o'sma borligini"]}, {"id": 15, "q": "Krepitatsiya simptomi yumshoq to'qimalarda qachon kuzatiladi?", "c": "Teri ostida gaz yoki havo to'planganda (emfizema, anaerob infeksiya)", "w": ["Mushak qisqarganda", "Suyuqlik borligida", "Limfa tugunlari kattalashganda"]}, {"id": 16, "q": "Suyak sinishining ishonchli (mutlaq) belgisi qaysi?", "c": "Patologik harakatchanlik va suyak bo'laklarining krepitatsiyasi", "w": ["Faqat shish", "Faqat og'riq", "Faqat teri gipermiyasi"]}, {"id": 17, "q": "Bemorni tekshirishda \"Shchyotkin–Blyumberg\" simptomi nimani bildiradi?", "c": "Qorin pardaning tirnalishini", "w": ["Jigar kattalashganini", "Ichak peristaltikasi kuchayganini", "Buyrak toshini"]}, {"id": 18, "q": "Bemor og'riq shikoyatini tavsiflashda xirurg qaysi jihatlarni aniqlaydi?", "c": "Lokalizatsiyasi, xarakteri, davomiyligi, tarqalishi va kuchaytiruvchi omillarni", "w": ["Faqat og'riq sababini", "Faqat og'riq vaqtini", "Faqat og'riq rangini"]}, {"id": 19, "q": "Umumiy ko'rikda bemor ahvolining og'irligini baholashda qaysi ko'rsatkich asosiy hisoblanadi?", "c": "Ong, gemodinamika va nafas funksiyasi holati", "w": ["Faqat bemor yoshi", "Faqat tana massasi", "Faqat soch rangi"]}, {"id": 20, "q": "Puls ko'rsatkichi normada kattalarda necha urish/daqiqa?", "c": "60–80", "w": ["20–30", "120–140", "150–180"]}, {"id": 21, "q": "Arterial qon bosimining normal ko'rsatkichi taxminan qancha?", "c": "120/80 mm sim. ust. atrofida", "w": ["200/150 mm sim. ust.", "60/20 mm sim. ust.", "180/120 mm sim. ust."]}, {"id": 22, "q": "Nafas chastotasi kattalarda normada daqiqada qancha?", "c": "16–20", "w": ["40–50", "5–8", "30–36"]}, {"id": 23, "q": "Tana harorati o'lchanadigan standart joy qaysi?", "c": "Qo'ltiq osti chuqurchasi", "w": ["Faqat og'iz bo'shlig'i muzlatgichda", "Faqat peshona terisi tashqi muhitda", "Tirsak bukilmasi"]}, {"id": 24, "q": "Aseptika qoidalariga ko'ra, bemorni tekshiruvchi shifokor qo'li qanday tayyorlanadi?", "c": "Yuvilib, antiseptik bilan ishlov beriladi va steril qo'lqop kiyiladi", "w": ["Faqat quruq sochiq bilan artiladi", "Hech qanday ishlov berilmaydi", "Faqat suv bilan chayiladi"]}, {"id": 25, "q": "Qorin bo'shlig'i a'zolarini tekshirishda qaysi usul tashxisda yetakchi hisoblanadi?", "c": "Palpatsiya va auskultatsiya", "w": ["Faqat spirometriya", "Faqat EKG", "Faqat EEG"]}, {"id": 26, "q": "Qorin devori mushaklarining himoya taranglashuvi nimani ko'rsatadi?", "c": "Qorin parda yallig'lanishini (peritonit)", "w": ["Sog'lom holatni", "Dehidratatsiyani", "Anemiyani"]}, {"id": 27, "q": "Rentgenologik tekshiruvning ustunligi nima?", "c": "Suyak va ichki a'zolar tuzilmasi haqida ob'ektiv ma'lumot beradi", "w": ["Faqat qon tarkibini aniqlaydi", "Faqat gormonlarni o'lchaydi", "Faqat bakteriyalarni ko'rsatadi"]}, {"id": 28, "q": "Kontrast rentgenologik tekshiruvda ichak yo'li uchun qaysi kontrast modda qo'llaniladi?", "c": "Bariy sulfat", "w": ["Natriy xlorid eritmasi", "Glyukoza eritmasi", "Kaliy xlorid"]}, {"id": 29, "q": "Ultratovush tekshiruvi (UTT) ning afzalligi nima?", "c": "Invaziv emas, ionlashtiruvchi nurlanishsiz, qaytariladigan", "w": ["Yuqori nurlanish yuki beradi", "Faqat suyaklarni ko'rsatadi", "Faqat kontrastli bajariladi"]}, {"id": 30, "q": "Kompyuter tomografiyasi (KT) ning asosi nimada?", "c": "Rentgen nurlarining qatlamma-qatlam skanerlanishi va kompyuterli qayta ishlanishida", "w": ["Magnit maydonida vodorod yadrolarining rezonansida", "Tovush to'lqinlari aksida", "Elektr impulslarini yozishda"]}, {"id": 31, "q": "Magnit-rezonans tomografiyasi (MRT) qaysi to'qimalar tekshiruvida ayniqsa informativ?", "c": "Yumshoq to'qimalar, bosh va orqa miya, bo'g'imlar", "w": ["Faqat kalsiylashgan toshlar", "Faqat gazli to'planmalar", "Faqat tish emali"]}, {"id": 32, "q": "MRT o'tkazishga mutlaq qarshi ko'rsatma qaysi?", "c": "Yurak stimulyatori va ferromagnit metall implantlar", "w": ["Allergik rinit", "Arterial gipertoniya", "Yengil anemiya"]}, {"id": 33, "q": "Endoskopik tekshiruvning vazifasi nima?", "c": "Ichi bo'sh a'zolar shilliq qavatini bevosita ko'rish va biopsiya olish", "w": ["Faqat qon guruhini aniqlash", "Faqat siydik tahlili", "Faqat yurak ritmini yozish"]}, {"id": 34, "q": "Gastroskopiya (FGDS) qaysi a'zolarni ko'rish uchun mo'ljallangan?", "c": "Qizilo'ngach, oshqozon va o'n ikki barmoqli ichak", "w": ["Yo'g'on ichak", "Siydik pufagi", "Bronxlar"]}, {"id": 35, "q": "Kolonoskopiya nima uchun bajariladi?", "c": "Yo'g'on ichak shilliq qavatini ko'rish uchun", "w": ["Oshqozon shirasini olish uchun", "O'pka tekshirish uchun", "Bo'g'imni tekshirish uchun"]}, {"id": 36, "q": "Bronxoskopiya yordamida nima tekshiriladi?", "c": "Traxeya va bronxlar", "w": ["Qizilo'ngach", "To'g'ri ichak", "Bachadon bo'shlig'i"]}, {"id": 37, "q": "Laparoskopiya tashxisiy usul sifatida nimaga imkon beradi?", "c": "Qorin bo'shlig'i a'zolarini ko'rish va biopsiya olish", "w": ["Bosh miya faoliyatini yozish", "Qon aylanishini rentgenda ko'rish", "Faqat suyak zichligini o'lchash"]}, {"id": 38, "q": "Biopsiya nima?", "c": "Morfologik tekshirish uchun to'qima bo'lagini olish", "w": ["Faqat qon olish", "Faqat siydik olish", "Faqat teri tozalash"]}, {"id": 39, "q": "Qon umumiy tahlilida yallig'lanish jarayoniga xos o'zgarish qaysi?", "c": "Leykotsitoz va EChT oshishi", "w": ["Leykopeniya va EChT pasayishi", "Eritrotsitoz", "Trombotsitopeniya"]}, {"id": 40, "q": "Kasallik tarixida \"gematokrit\" pasayishi nimaga ishora qilishi mumkin?", "c": "Qon yo'qotish yoki anemiyaga", "w": ["Qonning quyuqlashuviga", "Suvsizlanishga", "Polisitemiyaga"]}, {"id": 41, "q": "Siydik umumiy tahlilida buyrak yallig'lanishining belgisi qaysi?", "c": "Leykotsituriya va bakteriuriya", "w": ["Glyukozuriya normada", "Siydik nisbiy zichligi 1010", "Bilirubin yo'qligi"]}, {"id": 42, "q": "Qonning biokimyoviy tahlilida jigar funksiyasini baholash uchun qaysi ko'rsatkichlar tekshiriladi?", "c": "ALT, AST, bilirubin", "w": ["Natriy va kaliy", "Glyukoza", "Kreatinin va mochevina"]}, {"id": 43, "q": "Buyrak funksiyasini baholovchi ko'rsatkichlar qaysilar?", "c": "Kreatinin va mochevina", "w": ["ALT va AST", "Amilaza", "Bilirubin"]}, {"id": 44, "q": "O'tkir pankreatit tashxisida qaysi fermentning ko'tarilishi muhim?", "c": "Qon va siydik amilazasi", "w": ["ALT", "Kreatinin", "Xolesterin"]}, {"id": 45, "q": "Koagulogramma qaysi jarayonni baholaydi?", "c": "Qonning ivish tizimini", "w": ["Jigar funksiyasini", "Buyrak filtratsiyasini", "Elektrolit muvozanatini"]}, {"id": 46, "q": "Qon ivishini baholashda protrombin indeksi (PTI) nimani ko'rsatadi?", "c": "Ivishning tashqi yo'li faoliyatini", "w": ["Eritrotsit hajmini", "Leykotsit formulasini", "Gemoglobin miqdorini"]}, {"id": 47, "q": "Operatsiyadan oldin qon guruhi va rezus-omil aniqlash nima uchun zarur?", "c": "Qon quyish zarur bo'lib qolgan taqdirda mos qon tayyorlash uchun", "w": ["Anesteziya turini tanlash uchun", "Yara bitishini tezlashtirish uchun", "Tikuv materialini tanlash uchun"]}, {"id": 48, "q": "Elektrokardiografiya (EKG) qaysi maqsadda bajariladi?", "c": "Yurak ritmi va ishemik o'zgarishlarni aniqlash", "w": ["Jigar hajmini o'lchash", "O'pka sig'imini aniqlash", "Suyak zichligini ko'rish"]}, {"id": 49, "q": "Spirometriya nimani aniqlaydi?", "c": "Tashqi nafas funksiyasini", "w": ["Yurak qisqarishini", "Siydik chiqarishni", "Qon ivishini"]}, {"id": 50, "q": "Fistulografiya nima?", "c": "Oqma yo'lni kontrast modda bilan rentgenda tekshirish", "w": ["Qon tomir tekshirish", "Bronxlarni ko'rish", "Oshqozon shirasini tekshirish"]}, {"id": 51, "q": "Angiografiya qaysi maqsadda qo'llaniladi?", "c": "Qon tomirlarni kontrast modda bilan tekshirish", "w": ["Ichak peristaltikasini o'rganish", "Suyak qatlamini ko'rish", "Teri biopsiyasi"]}, {"id": 52, "q": "Dopplerografiya nimani baholaydi?", "c": "Qon oqimi tezligi va yo'nalishini", "w": ["Suyak mustahkamligini", "Gaz almashinuvini", "Nerv o'tkazuvchanligini"]}, {"id": 53, "q": "Termografiya nimaga asoslangan?", "c": "Tana yuzasi infraqizil nurlanishini qayd etishga", "w": ["Rentgen nurlari yutilishiga", "Magnit rezonansga", "Tovush aksiga"]}, {"id": 54, "q": "Bemor tekshiruvida \"simptom Ortner\" qaysi kasallikda ijobiy bo'ladi?", "c": "O'tkir xolesistitda", "w": ["O'tkir appenditsitda", "Buyrak kolikasida", "Ichak tutilishida"]}, {"id": 55, "q": "Rovzing simptomi qaysi kasallik uchun xarakterli?", "c": "O'tkir appenditsit", "w": ["O'tkir xolesistit", "Pankreatit", "Yo'g'on ichak o'smasi"]}, {"id": 56, "q": "Bemorga tashxis qo'yishda \"differensial tashxis\" nimani anglatadi?", "c": "O'xshash belgili kasalliklarni ketma-ket istisno qilishni", "w": ["Tashxisni bemordan yashirishni", "Faqat laborator natijaga tayanishni", "Davolash rejasini o'zgartirmaslikni"]}, {"id": 57, "q": "Shifokor bemorga og'ir tashxisni bildirishda qanday yo'l tutishi kerak?", "c": "Ehtiyotkorlik bilan, tushunarli tilda, bemor holatini hisobga olib", "w": ["Mutlaqo yashirishi", "Qo'pol va qisqa aytishi", "Uchinchi shaxslarga oldin e'lon qilishi"]}, {"id": 58, "q": "Tibbiyot xodimi xatosi (iatrogeniya) nima?", "c": "Tibbiyot xodimining so'zi yoki harakati tufayli bemor ruhiyati yoki sog'lig'iga yetgan zarar", "w": ["Kasallikning tabiiy asorati", "Bemorning o'zi qilgan xatosi", "Dori noxush ta'siri faqat"]}, {"id": 59, "q": "Xirurgik hamshira bemor bilan muloqotda qaysi tamoyilga amal qiladi?", "c": "Hurmat, sabr va nazokat", "w": ["Qat'iy buyruq ohangi", "Beparvolik", "Mavzudan chetga chiqmaslik"]}, {"id": 60, "q": "Jamoada xirurg va hamshira munosabatining asosi nima?", "c": "O'zaro hurmat va mas'uliyat", "w": ["Faqat buyruq va itoat", "Raqobat", "Beparvolik"]}, {"id": 61, "q": "Konsilium nima uchun to'planadi?", "c": "Murakkab bemorni davolash taktikasini jamoaviy aniqlash uchun", "w": ["Mukofotlash uchun", "Kasallik tarixini yopish uchun", "Reklama uchun"]}, {"id": 62, "q": "Dispanser kuzatuvi nimani nazarda tutadi?", "c": "Surunkali kasalligi bor bemorni rejali muntazam kuzatish va davolashni", "w": ["Faqat shoshilinch yordam", "Faqat bir martalik tekshiruv", "Faqat sanatoriy yo'llanma"]}, {"id": 63, "q": "Poliklinikada kichik xirurgik amaliyotlarga qaysi biri kiradi?", "c": "Abssessni ochish, kichik yaralarga ishlov berish, begona jismni olish", "w": ["Kraniotomiya", "Torakotomiya", "Gastrektomiya"]}, {"id": 64, "q": "Qaysi holatda bemor birlamchi bo'g'indan stasionarga shoshilinch yo'llanadi?", "c": "Ichki qon ketish, o'tkir qorin, yiringli-septik holat gumon qilinganda", "w": ["Yengil shamollashda", "Yengil ko'karishda", "Mavsumiy allergiyada"]}, {"id": 65, "q": "Operatsiya bloki qanday zonalarga bo'linadi?", "c": "Qat'iy steril, steril, cheklangan va umumiy rejimli zonalarga", "w": ["Faqat toza va iflos zonalarga", "Faqat kutish zonasiga", "Zonalarga bo'linmaydi"]}, {"id": 66, "q": "Qat'iy steril zonaga qaysi xona kiradi?", "c": "Operatsiya zali", "w": ["Kiyim almashtirish xonasi", "Ordinatorlar xonasi", "Yuvinish xonasi tashqarisidagi yo'lak"]}, {"id": 67, "q": "Operatsiya blokining joylashuviga qo'yiladigan asosiy talab qaysi?", "c": "Infeksiya manbalaridan ajratilgan, alohida va izolyatsiya qilingan bo'lishi", "w": ["Birinchi qavatda, kirish yo'lagiga bevosita ulanishi", "Yotoqxona bilan umumiy bo'lishi", "Oshxona yonida bo'lishi"]}, {"id": 68, "q": "Operatsiya zalida havo almashinuvi qanday tashkil qilinadi?", "c": "Filtrlangan, musbat bosimli ventilyatsiya bilan", "w": ["Faqat deraza ochish bilan", "Ventilyatsiyasiz", "Faqat tabiiy shamollatish"]}, {"id": 69, "q": "Operatsiya zalida havo harorati qanday saqlanadi?", "c": "Taxminan 20–22°C", "w": ["5–8°C", "35–38°C", "40–45°C"]}, {"id": 70, "q": "Operatsiya zalida nisbiy namlik qanday bo'lishi tavsiya etiladi?", "c": "Taxminan 50–60%", "w": ["10%", "95%", "0%"]}, {"id": 71, "q": "Operatsiya zalida bakteritsid lampalar nima uchun ishlatiladi?", "c": "Havo va sirtlarni ultrabinafsha nur bilan zararsizlantirish uchun", "w": ["Faqat yoritish uchun", "Isitish uchun", "Namlikni oshirish uchun"]}, {"id": 72, "q": "Bakteritsid lampalar ochiq ishlaganda xodimlar qanday himoyalanadi?", "c": "Xonadan chiqarilishi yoki himoya vositalari qo'llanishi shart", "w": ["Hech qanday himoya kerak emas", "Faqat qo'lqop kifoya", "Faqat niqob kifoya"]}, {"id": 73, "q": "Operatsiya blokida qo'llaniladigan tozalash turlari qaysilar?", "c": "Dastlabki, joriy, yakuniy va umumiy (bosqichli)", "w": ["Faqat umumiy tozalash", "Faqat haftalik", "Faqat ertalabki"]}, {"id": 74, "q": "Operatsiyadan oldingi tozalash qachon o'tkaziladi?", "c": "Operatsiya boshlanishidan oldin, sirtlarni namlab artish bilan", "w": ["Operatsiyadan so'ng 1 hafta o'tib", "Faqat oylik", "Hech qachon"]}, {"id": 75, "q": "Joriy tozalash qachon bajariladi?", "c": "Operatsiya vaqtida — ifloslangan material va suyuqliklarni olib tashlash", "w": ["Faqat kechqurun", "Faqat oyda bir", "Faqat bemor kirgunga qadar"]}, {"id": 76, "q": "Yakuniy tozalash qachon o'tkaziladi?", "c": "Kun oxirida, barcha operatsiyalar tugagach", "w": ["Operatsiya boshlanishida", "Bemor kirganda", "Operatsiya o'rtasida"]}, {"id": 77, "q": "Umumiy tozalash qanday davriylikda o'tkaziladi?", "c": "Rejaga ko'ra, odatda haftada bir marta", "w": ["Har soatda", "Yilda bir marta", "Hech qachon"]}, {"id": 78, "q": "Operatsiya zalini tozalashda ishlatiladigan dezinfeksiyalovchi eritmalar qaysilar?", "c": "Xlorli preparatlar, vodorod peroksid, spirtli eritmalar", "w": ["Faqat oddiy suv", "Faqat sovun", "Faqat limon kislotasi"]}, {"id": 79, "q": "Bog'lov xonasi nima uchun mo'ljallangan?", "c": "Yaralarga ishlov berish, bog'lamlar qo'yish va almashtirish uchun", "w": ["Qon quyish uchun", "Reanimatsiya uchun", "Rentgen uchun"]}, {"id": 80, "q": "Toza va yiringli bog'lov xonalari nima uchun ajratiladi?", "c": "Infeksiya tarqalishining oldini olish uchun", "w": ["Xona sig'imini oshirish uchun", "Tejash uchun", "Estetik sabab bilan"]}, {"id": 81, "q": "Bog'lov xonasida bog'lov ketma-ketligi qanday?", "c": "Avval toza, so'ng yiringli yaralar", "w": ["Avval yiringli, so'ng toza", "Tartibsiz", "Faqat yiringli"]}, {"id": 82, "q": "Bog'lov xonasida ishlatilgan materiallar qayerga tashlanadi?", "c": "Dezinfeksiya qilish uchun maxsus idishlarga", "w": ["Oddiy axlat savatiga", "Kanalizatsiyaga", "Deraza orqali tashqariga"]}, {"id": 83, "q": "Operatsiya jamoasi a'zolari operatsiya zaliga kirishdan oldin nima qiladi?", "c": "Maxsus kiyim kiyib, qo'lni yuvadi va niqob taqadi", "w": ["Kundalik kiyimda kiradi", "Faqat qo'lqop kiyadi", "Faqat bosh kiyimsiz kiradi"]}, {"id": 84, "q": "Operatsiya jamoasining qo'lini tayyorlashda Spasokukotskiy–Kochergin usuli qaysi eritmadan foydalanadi?", "c": "Natriy tiosulfat va xlorid kislotasi", "w": ["Yodonat", "Brilliant yashili", "Kaliy permanganat"]}, {"id": 85, "q": "Qo'lni ishlashning zamonaviy usullaridan biri qaysi?", "c": "Spirtli antiseptiklar (xlorgeksidin) bilan ishlov berish", "w": ["Faqat issiq suv", "Yod sepish", "Faqat sovun bilan yuvish"]}, {"id": 86, "q": "Steril xalat kiyishda qo'llarni qaysi tartibda tayyorlash lozim?", "c": "Avval qo'lni yuvish va antiseptik bilan ishlov berish, so'ng xalat kiyish", "w": ["Avval xalat, so'ng yuvish", "Faqat qo'lqop", "Yuvmasdan"]}, {"id": 87, "q": "Operatsiya maydonini tayyorlash nima bilan boshlanadi?", "c": "Teri tozalanishi va antiseptik bilan ishlov berilishi", "w": ["Anesteziyasiz kesish", "Faqat niqob", "Faqat yoritish"]}, {"id": 88, "q": "Toza (operatsiyadan oldingi) terini antiseptik bilan ishlashning umumiy qoidasi qaysi?", "c": "Kesma o'rtasidan atrofga qarab, toza joydan kamroq toza joyga", "w": ["Atrofdan operatsiya kesmasi markaziga qarab hamma hollarda", "Tartibsiz", "Faqat bir nuqtaga bir marta"]}, {"id": 89, "q": "Filonchikov–Grossix usuli nimani bildiradi?", "c": "Operatsiya maydonini yod bilan chetdan markazga qarab ishlashni", "w": ["Qon quyishni", "Tikuv usulini", "Narkoz turini"]}, {"id": 90, "q": "Xirurgik asboblar tasnifida \"kesuvchi asboblar\" qaysilar?", "c": "Skalpel, qaychi", "w": ["Pinset", "Qisqich", "Kancha"]}, {"id": 91, "q": "Xirurgik asboblar tasnifida \"ushlovchi asboblar\" qaysilar?", "c": "Pinset, qisqich, Kocher", "w": ["Skalpel", "Igna", "Kuretka"]}, {"id": 92, "q": "Qon ketishni to'xtatuvchi asboblar qaysilar?", "c": "Qisqichlar: Billrot, Kocher, \"Moskit\"", "w": ["Skalpel", "Pinset", "Igna ushlagich"]}, {"id": 93, "q": "Doka bog'lamlarini ushlashda ishlatiladigan asbob qaysi?", "c": "Korntsang", "w": ["Skalpel", "Rasparator", "Kuretka"]}, {"id": 94, "q": "Operatsiya asboblarini tozalash qanday bosqichlardan iborat?", "c": "Dezinfeksiya, sovuq yuvish, sterilizatsiyadan oldingi tozalash, sterilizatsiya", "w": ["Faqat sterilizatsiya", "Faqat artish", "Faqat quritish"]}, {"id": 95, "q": "Sterilizatsiyadan oldingi tozalash nimani ko'zda tutadi?", "c": "Qon, oqsil va yog'ni yuvish orqali asbobdan olib tashlashni", "w": ["Asbobni bo'yashni", "Faqat yog'lashni", "Asbobni tishlab ko'rishni"]}, {"id": 96, "q": "Sterilizatsiyadan oldingi tozalash sifatini tekshiruvchi sinov qaysi?", "c": "Azopiram va fenolftalein sinovi", "w": ["Fehling sinovi", "Biuret sinovi", "Gram sinovi"]}, {"id": 97, "q": "Azopiram sinovi ijobiy bo'lsa qanday rang paydo bo'ladi?", "c": "Binafsha-pushti, so'ng ko'k rang", "w": ["Sariq", "Yashil", "Rang o'zgarmaydi"]}, {"id": 98, "q": "Fenolftalein sinovi nimani aniqlaydi?", "c": "Asbobda ishqoriy yuvish vositasi qoldig'ini", "w": ["Qon qoldig'ini", "Yog' qoldig'ini", "Metall korroziyasini"]}, {"id": 99, "q": "Bug' sterilizatsiyasi (avtoklav) rejimlaridan biri qaysi?", "c": "2 atm bosimda 132°C, 20 daqiqa", "w": ["0,5 atm, 80°C, 5 daqiqa", "1 atm, 60°C", "Bosimsiz 50°C"]}, {"id": 100, "q": "Avtoklavda 1,1 atm bosimda sterilizatsiya harorati qancha?", "c": "120°C, 45 daqiqa", "w": ["60°C", "80°C", "100°C, 5 daqiqa"]}, {"id": 101, "q": "Havo (quruq issiqlik) sterilizatsiyasi qaysi qurilmada bajariladi?", "c": "Quruq issiqlik shkafi (Paster pechi)", "w": ["Avtoklav", "Elektrokoagulyator", "Kriostat"]}, {"id": 102, "q": "Quruq issiqlik shkafida 180°C da sterilizatsiya qancha davom etadi?", "c": "60 daqiqa", "w": ["5 daqiqa", "10 soniya", "24 soat"]}, {"id": 103, "q": "Quruq issiqlik shkafida 160°C da sterilizatsiya qancha vaqt oladi?", "c": "150 daqiqa", "w": ["10 daqiqa", "30 soniya", "1 soat 20 soniya"]}, {"id": 104, "q": "Bug' sterilizatsiyasida asosiy steril qiluvchi omil nima?", "c": "Bosim ostidagi to'yingan suv bug'i", "w": ["Quruq havo", "Ultrabinafsha nur", "Spirt bug'i"]}, {"id": 105, "q": "Kimyoviy sterilizatsiya qaysi materiallar uchun qo'llaniladi?", "c": "Termolabil materiallar: optika, plastmassa, endoskoplar", "w": ["Faqat metall asbob", "Faqat shisha", "Faqat mato"]}, {"id": 106, "q": "Gaz sterilizatsiyasi uchun qaysi modda ishlatiladi?", "c": "Etilen oksidi", "w": ["Xlorid kislotasi", "Azot", "Argon"]}, {"id": 107, "q": "Sovuq sterilizatsiya uchun qaysi eritmalar qo'llanadi?", "c": "Glutaral, nadsirka kislotasi, vodorod peroksid", "w": ["Oddiy suv", "Fiziologik eritma", "Glyukoza"]}, {"id": 108, "q": "Plazmali sterilizatsiya qanday materiallar uchun mos?", "c": "Past haroratni talab qiluvchi, issiqqa chidamsiz buyumlar", "w": ["Faqat bog'lov", "Faqat metall qaychi", "Faqat suyuqliklar"]}, {"id": 109, "q": "Ionlashtiruvchi nurlanish (gamma nur) bilan sterilizatsiya nimaga qo'llanadi?", "c": "Bir martalik tibbiy buyumlar, shprits va tikuv materiallari", "w": ["Operatsiya stoli", "Metall asboblarni qayta ishlash", "Operatsiya zali"]}, {"id": 110, "q": "Sterilizatsiya sifatini nazorat qilishning bakteriologik usulida nima ishlatiladi?", "c": "Biologik indikatorlar (bakteriya sporalari)", "w": ["Fizik termometr xolos", "Kimyoviy tabletka", "Yorug'lik o'lchagich"]}, {"id": 111, "q": "Termik indikator (sterilizatsiya nazorati) qaysi biri?", "c": "Benzoy kislotasi, mochevina, antipirin", "w": ["Natriy xlorid", "Glyukoza", "Yod"]}, {"id": 112, "q": "Benzoy kislotasi indikatori qaysi haroratda eriydi?", "c": "120°C", "w": ["60°C", "180°C", "220°C"]}, {"id": 113, "q": "Bix (sterilizatsion quti) nima uchun qo'llaniladi?", "c": "Steril bog'lov va xalatlarni sterilizatsiya qilish va saqlash uchun", "w": ["Asboblarni yuvish uchun", "Dezinfeksiyalovchi eritma tayyorlash uchun", "Chiqindi yig'ish uchun"]}, {"id": 114, "q": "Bix ichidagi material steril holda qancha vaqt saqlanadi (yopiq holda, filtrlanmagan)?", "c": "3 sutka", "w": ["3 oy", "1 yil", "Cheksiz"]}, {"id": 115, "q": "Bixdan material olishda qanday amal qilinadi?", "c": "Steril qo'lqop yoki steril pinset bilan, steril qoidalarga rioya qilib", "w": ["Oddiy qo'l bilan", "Qisqich bilan, yuvmasdan", "Faqat og'iz bilan puflab"]}, {"id": 116, "q": "Operatsiya stolini ishlatishdan keyin qanday ishlov beriladi?", "c": "Dezinfeksiyalovchi eritma bilan artiladi", "w": ["Hech narsa qilinmaydi", "Faqat quritiladi", "Faqat yoritiladi"]}, {"id": 117, "q": "Bemorni operatsiya stolida yotqizishda nima ta'minlanadi?", "c": "Operatsiya maydoniga qulay kirish va bemor xavfsizligi", "w": ["Faqat qulaylik", "Faqat estetik ko'rinish", "Operator uchun noqulaylik"]}, {"id": 118, "q": "Operatsiya blokida kiyim almashtirish uchun maxsus xona nima uchun kerak?", "c": "Tashqi mikroflora kirib kelishining oldini olish uchun", "w": ["Dam olish uchun", "Ovqatlanish uchun", "Uxlash uchun"]}, {"id": 119, "q": "Operatsiya zalida bir vaqtda bo'lishi mumkin bo'lgan odamlar soniga qayda talab qo'yiladi?", "c": "Minimal bo'lishi, keraksiz harakat che
